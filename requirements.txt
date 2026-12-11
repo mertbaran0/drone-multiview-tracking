@@ -8,5 +8,6 @@ python-docx>=1.1
 Pillow>=10.0
 # Istege bagli: metriklerin bagimsiz dogrulamasi
 # motmetrics>=1.4
-# Yalnizca Colab'daki WILDTRACK defteri icin
-# ultralytics>=8.0
+# Gercek video arayuzu (kod/uygulama.py) ve WILDTRACK defteri icin
+ultralytics>=8.0
+gradio>=4.0

@@ -6,13 +6,14 @@ Karmasik sahnenin test bolumunu (kare 400-499) cevrimici isler:
   3. BEV fuzyon agi + takipciden gelen hareket telafili hafiza (Iyilestirme 2)
   4. Kalman/Macar takibi
 Cikti: sonuclar/demo.mp4 (sol: iki drone goruntusu ve tespit kutulari, sag: kus bakisi
-isi haritasi, gercek konumlar, izler ve kimlikler). --goster ile pencerede de oynatir.
+isi haritasi, gercek konumlar, izler ve kimlikler). Ayni goruntuler bir pencerede de
+oynatilir; isleme bitince pencere video dongu halinde acik kalir (q / ESC: cikis).
 
 Kullanim:
   py kod/demo.py                     # onerilen yontem (E: ayak + 3B govde hacmi)
   py kod/demo.py --yontem F          # E + hareket telafili hafiza
   py kod/demo.py --yontem A          # makaledeki temsil (ayak noktasi, zemin duzlemi)
-  py kod/demo.py --goster            # videoyu kaydederken ekranda da goster
+  py kod/demo.py --sessiz            # pencere acmadan yalnizca videoyu kaydet
 """
 from __future__ import annotations
 
@@ -93,11 +94,22 @@ def drone_panel(tex, cfg, sim, f, s, boxes, rng):
     return img
 
 
+WIN = "Cok-drone yaya takibi (q / ESC: cikis)"
+
+
+def pencere_acik(key):
+    """q / ESC basildiysa ya da pencere kapatildiysa False."""
+    if key & 0xFF in (ord("q"), 27):
+        return False
+    return cv2.getWindowProperty(WIN, cv2.WND_PROP_VISIBLE) >= 1
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--yontem", default="E", choices=list(CONFIGS), help="A-F (varsayilan E: onerilen yontem)")
     ap.add_argument("--kare", type=int, default=100, help="islenecek test karesi sayisi (en fazla 100)")
-    ap.add_argument("--goster", action="store_true", help="videoyu ekranda da oynat")
+    ap.add_argument("--sessiz", action="store_true", help="pencere acma, yalnizca videoyu kaydet")
+    ap.add_argument("--goster", action="store_true", help=argparse.SUPPRESS)  # eski surumle uyum
     args = ap.parse_args()
     torch.set_num_threads(4)
     cc = CONFIGS[args.yontem]
@@ -122,6 +134,9 @@ def main():
     out_path = os.path.join(ROOT, "sonuclar", f"demo_{args.yontem}.mp4")
     writer = None
     trails, tp, fp, fn = {}, 0, 0, 0
+    show, kareler = not args.sessiz, []
+    if show:
+        print("Pencere aciliyor. Cikmak icin pencere seciliyken q veya ESC tusuna basin.")
     for k, f in enumerate(frames):
         x = X[k].astype(np.float32)
         if cc["prior"]:
@@ -144,19 +159,34 @@ def main():
         cv2.rectangle(canvas, (0, BEV_PX - 30), (canvas.shape[1], BEV_PX), (0, 0, 0), -1)
         cv2.putText(canvas, txt, (10, BEV_PX - 9), cv2.FONT_HERSHEY_SIMPLEX, 0.55, (255, 255, 255), 1, cv2.LINE_AA)
         if writer is None:
-            writer = cv2.VideoWriter(out_path, cv2.VideoWriter_fourcc(*"mp4v"), 4, (canvas.shape[1], canvas.shape[0]))
+            from gercek_video import VideoYazici
+            writer = VideoYazici(os.path.dirname(out_path), os.path.splitext(os.path.basename(out_path))[0],
+                                 4, (canvas.shape[1], canvas.shape[0]))
         writer.write(canvas)
         if k == min(50, len(frames) - 1):
             cv2.imencode(".png", canvas)[1].tofile(os.path.join(ROOT, "sonuclar", "demo_onizleme.png"))  # Turkce yol icin
-        if args.goster:
-            cv2.imshow("Cok-drone yaya takibi (q: cikis)", canvas)
-            if cv2.waitKey(200) & 0xFF == ord("q"):
-                break
+        if show:
+            kareler.append(cv2.imencode(".jpg", canvas)[1])
+            if k == 0:
+                cv2.namedWindow(WIN, cv2.WINDOW_NORMAL)
+                cv2.resizeWindow(WIN, canvas.shape[1], canvas.shape[0])
+            cv2.imshow(WIN, canvas)
+            if k == 0:
+                cv2.setWindowProperty(WIN, cv2.WND_PROP_TOPMOST, 1)  # pencere arkada kalmasin
+            if not pencere_acik(cv2.waitKey(1)):
+                show = False
     writer.release()
-    if args.goster:
-        cv2.destroyAllWindows()
     print(f"Test MODA: %{100 * (1 - (fp + fn) / max(1, tp + fn)):.1f} (TP {tp}, FP {fp}, FN {fn})")
-    print("Video kaydedildi:", out_path)
+    print("Video kaydedildi:", writer.yol)
+    if show:
+        print("Isleme bitti; pencere video dongu halinde oynuyor (q / ESC: cikis).")
+        while show:
+            for buf in kareler:
+                cv2.imshow(WIN, cv2.imdecode(buf, cv2.IMREAD_COLOR))
+                if not pencere_acik(cv2.waitKey(250)):
+                    show = False
+                    break
+    cv2.destroyAllWindows()
 
 
 if __name__ == "__main__":

@@ -23,3 +23,10 @@ arsiv/
 kod/rapor_olustur.py
 kod/rapor_giris_yontem.py
 kod/rapor_iyilestirme.py
+
+# Web arayuzunun ciktilari
+sonuclar/uygulama/
+
+# Colab paketi (kod/colab_paketi.py ile uretilir)
+drone_takip_colab/
+drone_takip_colab.zip

@@ -19,13 +19,42 @@ Dakic vd. (2025), *A Multi-Drone Multi-View Dataset and Deep Learning Framework 
 
 ```bash
 pip install -r requirements.txt
-python kod/demo.py              # önerilen yöntem (ayak + 3B gövde hacmi) -> sonuclar/demo_E.mp4
+python kod/demo.py              # önerilen yöntem; canlı pencere açar, videoyu sonuclar/demo_E.mp4 olarak kaydeder
 python kod/demo.py --yontem F   # + hareket telafili hafıza
 python kod/demo.py --yontem A   # makaledeki temsil (ayak noktası, zemin düzlemi)
-python kod/demo.py --goster     # videoyu ekranda da oynatır
+python kod/demo.py --sessiz     # pencere açmadan yalnızca videoyu kaydeder
 ```
 
 Demo için gereken karmaşık sahne verisi ve eğitilmiş modeller depoda bulunur (`veri/`).
+
+### Kendi drone videolarınla (web arayüzü)
+
+```bash
+python kod/uygulama.py          # tarayıcıda http://127.0.0.1:7860 açılır
+```
+
+Denemek için hazır bir video istersen **Örnek videoyla dene** düğmesi var (video `veri/ornek_videolar/` klasöründe olmalı). Uygulamadaki **Ücretsiz drone videoları** bölümünde indirip deneyebileceğin Pexels videolarının listesi de var.
+
+1. Bir ya da birden çok drone videosu yükle (birden çoksa aynı alanı aynı anda çekmiş olmalı).
+2. Her videonun ilk karesinde zemindeki bir dikdörtgenin 4 köşesini A → B → C → D sırasıyla tıkla (yaya geçidi, saha ya da otopark çizgileri gibi).
+3. Dikdörtgenin kenar uzunluklarını metre olarak yaz ve **Çalıştır**'a bas.
+
+Sonuç: solda kutularla işaretlenmiş video, sağda kişilerin kuş bakışı haritası ve izleri. Kişi konumları `izler.csv` olarak da indirilebilir. Kişiler YOLOv8n ile bulunur (ilk çalıştırmada model kendiliğinden iner). Drone kıpırdarsa SIFT tabanlı görüntü kaydı zemini sabit tutar. Birden çok video varsa aynı kişinin farklı videolardaki konumları zeminde birleştirilir. Her şey yerel bilgisayarda çalışır. Simülasyon için eğitilen CNN gerçek videolarda kullanılmaz; orada geometrik birleştirme kullanılır.
+
+### Google Colab'da (GPU ile)
+
+```bash
+python kod/colab_paketi.py      # drone_takip_colab/ klasörünü (ve .zip'ini) üretir
+```
+
+`drone_takip_colab` klasörünü Google Drive'a yükle ve içindeki `Drone_Takip_Colab.ipynb` defterini Colab'da aç. Defter Drive'ı bağlar ve paketleri kurar. Ardından iki yol sunar: web arayüzünü herkese açık geçici bir linkle açmak ya da `kod/gercek_video.py` ile komut satırından çalıştırmak.
+
+Komut satırı örneği:
+
+```bash
+python kod/gercek_video.py --video video.mp4 --ilk-kare ilk_kare.png      # köşe koordinatlarını okumak için
+python kod/gercek_video.py --video video.mp4 --noktalar "432,125 885,121 1000,310 310,312" --gen 10 --uzun 5
+```
 
 ## Tüm deneyleri yeniden üretmek
 
@@ -80,6 +109,8 @@ Ayrıntılı Türkçe rapor ve onu üreten betikler, ders değerlendirmesi bitti
 | `kod/deneyler.py`, `kod/deney_iyilestirme.py` | E0–E3 makale deneyleri, E4–E5 iyileştirme deneyleri |
 | `kod/wildtrack_hacim.py` | İyileştirmelerin WILDTRACK sürümü (Colab'da çalışır) |
 | `kod/demo.py` | Tek komutla çalışan görsel demo |
+| `kod/gercek_video.py`, `kod/uygulama.py` | Gerçek drone videoları için işlem hattı (komut satırı da var) ve Gradio web arayüzü |
+| `kod/colab_paketi.py` | Drive + Colab için hazır klasörü ve defteri üretir |
 | `kod/grafikler*.py` | Şekillerin üretimi |
 
 ## Kaynak
