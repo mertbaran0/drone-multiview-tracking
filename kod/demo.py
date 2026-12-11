@@ -1,0 +1,163 @@
+"""Tek komutla calisan demo: hareketli 8 drone ile cok-gorus yaya tespiti ve takibi.
+
+Karmasik sahnenin test bolumunu (kare 400-499) cevrimici isler:
+  1. Her drone icin dinamik kalibrasyon (PnP referansi + SIFT/RANSAC goruntu kaydi)
+  2. Ayak noktasi (z = 0) + govde seridinin 4 yukseklik duzlemine izdusumu (3B hacim, Iyilestirme 1)
+  3. BEV fuzyon agi + takipciden gelen hareket telafili hafiza (Iyilestirme 2)
+  4. Kalman/Macar takibi
+Cikti: sonuclar/demo.mp4 (sol: iki drone goruntusu ve tespit kutulari, sag: kus bakisi
+isi haritasi, gercek konumlar, izler ve kimlikler). --goster ile pencerede de oynatir.
+
+Kullanim:
+  py kod/demo.py                     # onerilen yontem (E: ayak + 3B govde hacmi)
+  py kod/demo.py --yontem F          # E + hareket telafili hafiza
+  py kod/demo.py --yontem A          # makaledeki temsil (ayak noktasi, zemin duzlemi)
+  py kod/demo.py --goster            # videoyu kaydederken ekranda da goster
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import pickle
+import sys
+import time
+
+import cv2
+import numpy as np
+import torch
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from bev import CELL  # noqa: E402
+from deneyler import TRK, load, registration_H  # noqa: E402
+from deney_iyilestirme import CONFIGS, CONFIG_NAMES, OUT, TEST, VERI  # noqa: E402
+from hacim import assemble_volume, build_volume  # noqa: E402
+from hafiza import tracker_prior  # noqa: E402
+from metrikler import _assign  # noqa: E402
+from model import BEVFusionNet, decode, predict  # noqa: E402
+from render import SCALE, make_texture, render_view  # noqa: E402
+from takip import BEVTracker  # noqa: E402
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+BEV_PX = 720
+SHOW_DRONES = (0, 3)
+ID_COLORS = [(224, 125, 37), (48, 114, 244), (148, 184, 0), (0, 166, 242), (172, 127, 238), (23, 138, 0),
+             (226, 76, 106), (71, 70, 236)]
+
+
+def find_model(cname):
+    for tag in [f"karmasik_{cname}_{sd}" for sd in (0, 1, 2)]:
+        w = os.path.join(VERI, "modeller", f"e4_{tag}.pt")
+        j = os.path.join(OUT, f"{tag}.json")
+        if os.path.exists(w) and os.path.exists(j):
+            return w, json.load(open(j, encoding="utf-8"))["esik"]
+    raise FileNotFoundError(f"{cname} icin egitilmis model bulunamadi. Once: py kod/deney_iyilestirme.py calistir")
+
+
+def bev_panel(heat, gt, tracks, trails, size):
+    s = BEV_PX / size
+    img = cv2.applyColorMap((np.clip(heat, 0, 1) * 255).astype(np.uint8), cv2.COLORMAP_MAGMA)
+    img = cv2.resize(img, (BEV_PX, BEV_PX), interpolation=cv2.INTER_NEAREST)
+    img = cv2.flip(img, 0)                                    # y yukari
+
+    def px(x, y):
+        return int(x * s), int(BEV_PX - y * s)
+
+    for gx in range(0, int(size) + 1, 5):
+        cv2.line(img, px(gx, 0), px(gx, size), (60, 60, 60), 1)
+        cv2.line(img, px(0, gx), px(size, gx), (60, 60, 60), 1)
+    x0, y0, x1, y1 = 12.5, 12.5, 17.5, 17.5
+    cv2.rectangle(img, px(x0, y1), px(x1, y0), (200, 200, 200), 2)
+    cv2.putText(img, "kolon", px(x0 + 0.6, y0 + 2.2), cv2.FONT_HERSHEY_SIMPLEX, 0.5, (220, 220, 220), 1, cv2.LINE_AA)
+    for x, y in gt:
+        cv2.circle(img, px(x, y), 9, (120, 255, 120), 1, cv2.LINE_AA)
+    for tid, x, y in tracks:
+        c = ID_COLORS[tid % len(ID_COLORS)]
+        tr = trails.get(tid, [])
+        for a, b in zip(tr[:-1], tr[1:]):
+            cv2.line(img, px(*a), px(*b), c, 2, cv2.LINE_AA)
+        cv2.circle(img, px(x, y), 5, c, -1, cv2.LINE_AA)
+        cv2.putText(img, str(tid), (px(x, y)[0] + 6, px(x, y)[1] - 6), cv2.FONT_HERSHEY_SIMPLEX, 0.42, c, 1,
+                    cv2.LINE_AA)
+    return img
+
+
+def drone_panel(tex, cfg, sim, f, s, boxes, rng):
+    g = render_view(tex, cfg, sim["R"][f, s], sim["C"][f, s], sim["H"][f, s], sim["peds"][f], rng)
+    img = cv2.cvtColor(g, cv2.COLOR_GRAY2BGR)
+    for u1, v1, u2, v2, sc in boxes:
+        p1, p2 = (int(u1 * SCALE), int(v1 * SCALE)), (int(u2 * SCALE), int(v2 * SCALE))
+        cv2.rectangle(img, p1, p2, (0, int(120 + 135 * sc), 255), 1, cv2.LINE_AA)
+        cv2.circle(img, (int(0.5 * (u1 + u2) * SCALE), p2[1]), 2, (0, 0, 255), -1)
+    cv2.putText(img, f"Drone {s + 1}", (10, 24), cv2.FONT_HERSHEY_SIMPLEX, 0.7, (255, 255, 255), 2, cv2.LINE_AA)
+    return img
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--yontem", default="E", choices=list(CONFIGS), help="A-F (varsayilan E: onerilen yontem)")
+    ap.add_argument("--kare", type=int, default=100, help="islenecek test karesi sayisi (en fazla 100)")
+    ap.add_argument("--goster", action="store_true", help="videoyu ekranda da oynat")
+    args = ap.parse_args()
+    torch.set_num_threads(4)
+    cc = CONFIGS[args.yontem]
+    name = "karmasik"
+    print(f"Yontem {args.yontem}: {CONFIG_NAMES[args.yontem]}")
+    cfg, sim, on, matches = load(name)
+    with open(os.path.join(VERI, f"{name}_kutu.pkl"), "rb") as fh:
+        kutu = pickle.load(fh)
+    frames = TEST[:args.kare]
+    fr = np.arange(frames[0] - 1, frames[-1] + 1)
+    t0 = time.time()
+    H = registration_H(on["H_pnp"], matches, fr, seed=0)
+    views, covs = build_volume(kutu["dets"], H, cfg.size, fr, cc["feature"], cc["heights"])
+    X = assemble_volume(views, covs, fr)[1:]
+    print(f"Kalibrasyon + oznitelik hacmi: {time.time() - t0:.1f} s ({len(frames)} kare)")
+    wpath, thr = find_model(args.yontem)
+    model = BEVFusionNet(X.shape[1] + int(cc["prior"]))
+    model.load_state_dict(torch.load(wpath, map_location="cpu"))
+    tex = make_texture(cfg)
+    rng = np.random.default_rng(0)
+    trk = BEVTracker(**TRK[name])
+    out_path = os.path.join(ROOT, "sonuclar", f"demo_{args.yontem}.mp4")
+    writer = None
+    trails, tp, fp, fn = {}, 0, 0, 0
+    for k, f in enumerate(frames):
+        x = X[k].astype(np.float32)
+        if cc["prior"]:
+            x = np.concatenate([x, tracker_prior(trk, cfg.size)[None]], 0)
+        heat = predict(model, x[None])[0]
+        dets = decode(heat, thr)
+        tracks = trk.step(dets[:, :2])
+        for tid, tx, ty in tracks:
+            trails.setdefault(tid, []).append((tx, ty))
+            trails[tid] = trails[tid][-12:]
+        gt = sim["peds"][f]
+        m, _ = _assign(gt, dets[:, :2])
+        tp, fp, fn = tp + len(m), fp + len(dets) - len(m), fn + len(gt) - len(m)
+        left = np.vstack([drone_panel(tex, cfg, sim, f, s, kutu["dets"][f][s], rng) for s in SHOW_DRONES])
+        right = bev_panel(heat, gt, tracks, trails, cfg.size)
+        canvas = np.hstack([cv2.resize(left, (640, BEV_PX)), right])
+        moda = 100 * (1 - (fp + fn) / max(1, tp + fn))
+        txt = (f"{CONFIG_NAMES[args.yontem]} | kare {f} | tespit {len(dets)} / gercek {len(gt)} | "
+               f"birikimli MODA %{moda:.1f}")
+        cv2.rectangle(canvas, (0, BEV_PX - 30), (canvas.shape[1], BEV_PX), (0, 0, 0), -1)
+        cv2.putText(canvas, txt, (10, BEV_PX - 9), cv2.FONT_HERSHEY_SIMPLEX, 0.55, (255, 255, 255), 1, cv2.LINE_AA)
+        if writer is None:
+            writer = cv2.VideoWriter(out_path, cv2.VideoWriter_fourcc(*"mp4v"), 4, (canvas.shape[1], canvas.shape[0]))
+        writer.write(canvas)
+        if k == min(50, len(frames) - 1):
+            cv2.imencode(".png", canvas)[1].tofile(os.path.join(ROOT, "sonuclar", "demo_onizleme.png"))  # Turkce yol icin
+        if args.goster:
+            cv2.imshow("Cok-drone yaya takibi (q: cikis)", canvas)
+            if cv2.waitKey(200) & 0xFF == ord("q"):
+                break
+    writer.release()
+    if args.goster:
+        cv2.destroyAllWindows()
+    print(f"Test MODA: %{100 * (1 - (fp + fn) / max(1, tp + fn)):.1f} (TP {tp}, FP {fp}, FN {fn})")
+    print("Video kaydedildi:", out_path)
+
+
+if __name__ == "__main__":
+    main()

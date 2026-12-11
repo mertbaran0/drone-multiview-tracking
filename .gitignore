@@ -1,0 +1,25 @@
+__pycache__/
+*.pyc
+*.tmp
+*.log
+.claude/
+
+# Ara veriler kodla yeniden uretilebilir (py kod/veri_hazirla.py); yalnizca demo icin gerekenler tutulur
+veri/*
+!veri/karmasik_sim.npz
+!veri/karmasik_on.pkl
+!veri/karmasik_eslesmeler.pkl
+!veri/karmasik_kutu.pkl
+!veri/modeller/
+veri/modeller/*
+!veri/modeller/e4_karmasik_*.pt
+
+# Kisisel calisma notlari
+CALISMA_OZETI.txt
+
+# Rapor notlandiktan sonra eklenecek; eski taslaklar repoya girmez
+Rapor.docx
+arsiv/
+kod/rapor_olustur.py
+kod/rapor_giris_yontem.py
+kod/rapor_iyilestirme.py
