@@ -30,3 +30,6 @@ sonuclar/uygulama/
 # Colab paketi (kod/colab_paketi.py ile uretilir)
 drone_takip_colab/
 drone_takip_colab.zip
+
+# Hocaya gonderilecek ekler (rapor icerir)
+hocaya_gonderilecek/
