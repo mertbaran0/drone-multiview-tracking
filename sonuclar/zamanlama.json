@@ -1,0 +1,8 @@
+{
+ "SIFT (görüş başına)": 105.22780999890529,
+ "Simetrik oran eşleme (görüş başına)": 61.25765000178944,
+ "RANSAC homografi (görüş başına)": 2.0136899984208867,
+ "BEV bükme, 8 görüş (kare başına)": 14.533940000304332,
+ "CNN çıkarımı (kare başına)": 39.22681499971077,
+ "Kod çözme + takip (kare başına)": 4.8006949975388125
+}

@@ -1,0 +1,44 @@
+[16:50:42] hazirla karmasik: 289s, kutu/gorus 26.3, ayagi kapali gorunur kisi-gorus orani 0.146
+[16:52:38] hazirla degistirilmis: 404s, kutu/gorus 32.2, ayagi kapali gorunur kisi-gorus orani 0.171
+[16:59:06] calistir: 19 is, 4 paralel surec
+[17:28:06] karmasik_A_0: 28.6 dk, esik 0.20, MODA 95.2, MODP 77.8, MOTA 92.8, IDF1 75.3
+[17:30:25] karmasik_B_0: 30.9 dk, esik 0.20, MODA 67.0, MODP 74.1, MOTA 62.9, IDF1 44.0
+[17:32:03] karmasik_C_0: 32.5 dk, esik 0.20, MODA 90.1, MODP 85.5, MOTA 86.6, IDF1 61.0
+[17:36:08] karmasik_D_0: 36.6 dk, esik 0.25, MODA 92.7, MODP 85.8, MOTA 87.2, IDF1 59.1
+[17:37:42] calistir: 18 is, 4 paralel surec
+[17:37:45] karmasik_A_0 zaten var
+[19:05:32] karmasik_A_1: 87.5 dk, esik 0.20, MODA 95.1, MODP 78.2, MOTA 93.0, IDF1 75.5
+[19:06:39] karmasik_E_1: 88.6 dk, esik 0.20, MODA 95.2, MODP 86.0, MOTA 92.5, IDF1 70.3
+[19:06:55] karmasik_E_0: 88.9 dk, esik 0.25, MODA 95.2, MODP 85.7, MOTA 93.0, IDF1 79.7
+[19:07:10] karmasik_F_0: 89.1 dk, esik 0.25, MODA 96.2, MODP 86.3, MOTA 92.8, IDF1 70.1
+[19:23:57] karmasik_A_2: 17.0 dk, esik 0.25, MODA 95.0, MODP 78.8, MOTA 92.1, IDF1 78.5
+[19:24:01] karmasik_B_0 zaten var
+[19:24:03] karmasik_C_0 zaten var
+[19:24:05] karmasik_D_0 zaten var
+[19:26:09] karmasik_E_2: 19.0 dk, esik 0.20, MODA 95.4, MODP 85.5, MOTA 92.8, IDF1 71.4
+[19:27:21] karmasik_F_1: 21.5 dk, esik 0.20, MODA 96.3, MODP 86.0, MOTA 92.5, IDF1 63.8
+[19:29:01] karmasik_F_2: 21.6 dk, esik 0.20, MODA 96.2, MODP 86.3, MOTA 92.2, IDF1 66.1
+[19:39:27] degistirilmis_A_0: 15.1 dk, esik 0.25, MODA 94.3, MODP 78.1, MOTA 90.8, IDF1 69.5
+[19:42:47] degistirilmis_E_0: 16.3 dk, esik 0.15, MODA 94.2, MODP 85.3, MOTA 90.3, IDF1 64.1
+[19:45:48] karmasik_A_0_dusurme: 16.5 dk, esik 0.20, MODA 94.6, MODP 73.9, MOTA 92.7, IDF1 71.4
+[19:48:15] degistirilmis_F_0: 20.6 dk, esik 0.25, MODA 93.3, MODP 86.2, MOTA 88.4, IDF1 63.1
+[19:56:35] karmasik_E_0_dusurme: 16.9 dk, esik 0.20, MODA 96.5, MODP 86.2, MOTA 94.1, IDF1 79.9
+[19:59:38] ozet karmasik A: MODA 95.1+-0.1 MODP 78.3 MOTA 92.6 IDF1 76.4 IDSW 91 | 0-1:22.2(n=42) 2-3:90.3(n=725) 4+:98.7(n=3233)
+[19:59:38] ozet karmasik B: MODA 67.0+-0.0 MODP 74.1 MOTA 62.9 IDF1 44.0 IDSW 265 | 0-1:9.5(n=42) 2-3:43.0(n=725) 4+:85.6(n=3233)
+[19:59:38] ozet karmasik C: MODA 90.1+-0.0 MODP 85.5 MOTA 86.6 IDF1 61.0 IDSW 164 | 0-1:47.6(n=42) 2-3:85.7(n=725) 4+:96.4(n=3233)
+[19:59:38] ozet karmasik D: MODA 92.7+-0.0 MODP 85.8 MOTA 87.2 IDF1 59.1 IDSW 148 | 0-1:59.5(n=42) 2-3:89.1(n=725) 4+:97.6(n=3233)
+[19:59:38] ozet karmasik E: MODA 95.3+-0.1 MODP 85.7 MOTA 92.8 IDF1 73.8 IDSW 104 | 0-1:44.4(n=42) 2-3:92.9(n=725) 4+:98.4(n=3233)
+[19:59:38] ozet karmasik F: MODA 96.2+-0.1 MODP 86.2 MOTA 92.5 IDF1 66.7 IDSW 102 | 0-1:57.1(n=42) 2-3:94.6(n=725) 4+:99.0(n=3233)
+[19:59:38] ozet degistirilmis A: MODA 94.3+-0.0 MODP 78.1 MOTA 90.8 IDF1 69.5 IDSW 159 | 0-1:42.5(n=40) 2-3:86.7(n=939) 4+:98.5(n=4021)
+[19:59:38] ozet degistirilmis E: MODA 94.2+-0.0 MODP 85.3 MOTA 90.3 IDF1 64.1 IDSW 206 | 0-1:72.5(n=40) 2-3:92.4(n=939) 4+:98.3(n=4021)
+[19:59:38] ozet degistirilmis F: MODA 93.3+-0.0 MODP 86.2 MOTA 88.4 IDF1 63.1 IDSW 179 | 0-1:77.5(n=40) 2-3:91.4(n=939) 4+:96.3(n=4021)
+[20:00:41] karmasik_F_0_dusurme: 17.6 dk, esik 0.30, MODA 96.0, MODP 86.7, MOTA 93.0, IDF1 70.8
+[20:01:42] ozet karmasik A: MODA 95.1+-0.1 MODP 78.3 MOTA 92.6 IDF1 76.4 IDSW 91 | 0-1:22.2(n=42) 2-3:90.3(n=725) 4+:98.7(n=3233)
+[20:01:42] ozet karmasik B: MODA 67.0+-0.0 MODP 74.1 MOTA 62.9 IDF1 44.0 IDSW 265 | 0-1:9.5(n=42) 2-3:43.0(n=725) 4+:85.6(n=3233)
+[20:01:42] ozet karmasik C: MODA 90.1+-0.0 MODP 85.5 MOTA 86.6 IDF1 61.0 IDSW 164 | 0-1:47.6(n=42) 2-3:85.7(n=725) 4+:96.4(n=3233)
+[20:01:42] ozet karmasik D: MODA 92.7+-0.0 MODP 85.8 MOTA 87.2 IDF1 59.1 IDSW 148 | 0-1:59.5(n=42) 2-3:89.1(n=725) 4+:97.6(n=3233)
+[20:01:42] ozet karmasik E: MODA 95.3+-0.1 MODP 85.7 MOTA 92.8 IDF1 73.8 IDSW 104 | 0-1:44.4(n=42) 2-3:92.9(n=725) 4+:98.4(n=3233)
+[20:01:42] ozet karmasik F: MODA 96.2+-0.1 MODP 86.2 MOTA 92.5 IDF1 66.7 IDSW 102 | 0-1:57.1(n=42) 2-3:94.6(n=725) 4+:99.0(n=3233)
+[20:01:42] ozet degistirilmis A: MODA 94.3+-0.0 MODP 78.1 MOTA 90.8 IDF1 69.5 IDSW 159 | 0-1:42.5(n=40) 2-3:86.7(n=939) 4+:98.5(n=4021)
+[20:01:42] ozet degistirilmis E: MODA 94.2+-0.0 MODP 85.3 MOTA 90.3 IDF1 64.1 IDSW 206 | 0-1:72.5(n=40) 2-3:92.4(n=939) 4+:98.3(n=4021)
+[20:01:42] ozet degistirilmis F: MODA 93.3+-0.0 MODP 86.2 MOTA 88.4 IDF1 63.1 IDSW 179 | 0-1:77.5(n=40) 2-3:91.4(n=939) 4+:96.3(n=4021)

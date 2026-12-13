@@ -1,0 +1,314 @@
+{
+  "dataset": "WILDTRACK",
+  "bev_unit_audit": {
+    "status": "corrected_and_recalculated",
+    "calibration_and_world_coordinate_unit": "cm",
+    "previously_assumed_unit": "mm",
+    "correct_conversion": "100 cm = 1 m; 0.5 m match radius = 50 cm",
+    "affected": "Previous BEV per-camera and fusion metrics; the earlier cross-view spread conversion was also corrected.",
+    "unaffected": "Image-space YOLO precision, recall, and mAP metrics."
+  },
+  "frames": 400,
+  "cameras": 7,
+  "ground_truth_person_frames": 9518,
+  "mean_visible_cameras": 4.49,
+  "visibility_distribution": {
+    "2": 578,
+    "3": 2512,
+    "4": 1569,
+    "5": 1950,
+    "6": 2360,
+    "7": 549
+  },
+  "at_least_3_cameras_percent": 93.93,
+  "at_least_5_cameras_percent": 51.05,
+  "calibration_consistency": {
+    "projected_person_frames": 9518,
+    "ground_projections": 42721,
+    "median_cross_view_spread_m": 0.07,
+    "p95_cross_view_spread_m": 0.17
+  },
+  "yolo_image_baseline": {
+    "confidence_threshold": 0.25,
+    "iou_threshold": 0.5,
+    "TP": 26678,
+    "FP": 37307,
+    "FN": 16043,
+    "Precision_percent": 41.69,
+    "Recall_percent": 62.45,
+    "F1_percent": 50.0,
+    "per_camera": {
+      "C1": {
+        "Precision_percent": 54.03,
+        "Recall_percent": 61.48,
+        "F1_percent": 57.51
+      },
+      "C2": {
+        "Precision_percent": 64.62,
+        "Recall_percent": 61.36,
+        "F1_percent": 62.95
+      },
+      "C3": {
+        "Precision_percent": 42.52,
+        "Recall_percent": 69.19,
+        "F1_percent": 52.67
+      },
+      "C4": {
+        "Precision_percent": 15.13,
+        "Recall_percent": 58.71,
+        "F1_percent": 24.06
+      },
+      "C5": {
+        "Precision_percent": 32.96,
+        "Recall_percent": 69.85,
+        "F1_percent": 44.78
+      },
+      "C6": {
+        "Precision_percent": 48.79,
+        "Recall_percent": 51.32,
+        "F1_percent": 50.02
+      },
+      "C7": {
+        "Precision_percent": 33.4,
+        "Recall_percent": 77.46,
+        "F1_percent": 46.67
+      }
+    }
+  },
+  "yolo_finetuning_test": {
+    "split": {
+      "train_frames": 280,
+      "validation_frames": 60,
+      "test_frames": 60,
+      "test_images": 420,
+      "rule": "Frame IDs are sorted; all seven camera views of a frame remain in the same split."
+    },
+    "confidence_threshold": 0.25,
+    "iou_threshold": 0.5,
+    "coco_pretrained": {
+      "precision": 0.626186602497975,
+      "recall": 0.5660457239627434,
+      "mAP50": 0.49172215299909267,
+      "mAP50_95": 0.17797169346335226
+    },
+    "wildtrack_finetuned": {
+      "precision": 0.885907069467873,
+      "recall": 0.8152695455828394,
+      "mAP50": 0.7896452965375788,
+      "mAP50_95": 0.46590213667936514
+    }
+  },
+  "method_notes": {
+    "detector": "COCO ön-eğitimli YOLOv8n",
+    "ground_truth_reference": "Official WILDTRACK positionID grid coordinates in centimeters; image-footpoint projections were used only for a calibration sanity check.",
+    "tracking_identity_metrics_computed": false,
+    "camera_setup": "WILDTRACK sabit kameralıdır; hareketli drone takibini doğrudan doğrulamaz.",
+    "bev_identity_metrics_computed": false
+  },
+  "legacy_bev_metrics_invalidated": {
+    "status": "invalid_due_to_centimeter_coordinates_treated_as_millimeters",
+    "reason": "WILDTRACK calibration translations and world coordinates are centimeters; previous metrics used a millimeter assumption.",
+    "preserved_for_provenance_only": {
+      "bev_per_camera_visible_ground_truth": {
+        "C1": {
+          "visible_GT": 8732,
+          "TP": 6754,
+          "FP": 3182,
+          "FN": 1978,
+          "MODA_percent": 40.91,
+          "MODP_percent": 78.59,
+          "Precision_percent": 67.98,
+          "Recall_percent": 77.35,
+          "F1_percent": 72.36,
+          "mean_localization_error_m": 0.107
+        },
+        "C2": {
+          "visible_GT": 7978,
+          "TP": 5725,
+          "FP": 1850,
+          "FN": 2253,
+          "MODA_percent": 48.57,
+          "MODP_percent": 85.09,
+          "Precision_percent": 75.58,
+          "Recall_percent": 71.76,
+          "F1_percent": 73.62,
+          "mean_localization_error_m": 0.075
+        },
+        "C3": {
+          "visible_GT": 6703,
+          "TP": 6045,
+          "FP": 4864,
+          "FN": 658,
+          "MODA_percent": 17.62,
+          "MODP_percent": 75.06,
+          "Precision_percent": 55.41,
+          "Recall_percent": 90.18,
+          "F1_percent": 68.65,
+          "mean_localization_error_m": 0.125
+        },
+        "C4": {
+          "visible_GT": 2240,
+          "TP": 1992,
+          "FP": 6701,
+          "FN": 248,
+          "MODA_percent": -210.22,
+          "MODP_percent": 79.28,
+          "Precision_percent": 22.91,
+          "Recall_percent": 88.93,
+          "F1_percent": 36.44,
+          "mean_localization_error_m": 0.104
+        },
+        "C5": {
+          "visible_GT": 3924,
+          "TP": 3271,
+          "FP": 4987,
+          "FN": 653,
+          "MODA_percent": -43.73,
+          "MODP_percent": 90.45,
+          "Precision_percent": 39.61,
+          "Recall_percent": 83.36,
+          "F1_percent": 53.7,
+          "mean_localization_error_m": 0.048
+        },
+        "C6": {
+          "visible_GT": 9413,
+          "TP": 6158,
+          "FP": 3744,
+          "FN": 3255,
+          "MODA_percent": 25.65,
+          "MODP_percent": 83.95,
+          "Precision_percent": 62.19,
+          "Recall_percent": 65.42,
+          "F1_percent": 63.76,
+          "mean_localization_error_m": 0.08
+        },
+        "C7": {
+          "visible_GT": 3731,
+          "TP": 3648,
+          "FP": 5005,
+          "FN": 83,
+          "MODA_percent": -36.37,
+          "MODP_percent": 87.4,
+          "Precision_percent": 42.16,
+          "Recall_percent": 97.78,
+          "F1_percent": 58.91,
+          "mean_localization_error_m": 0.063
+        }
+      },
+      "fusion": {
+        "validation_split_percent": 80,
+        "test_split_percent": 20,
+        "split_rule": "Kare kimlikleri sıralandı; ilk %80 doğrulama, son %20 test olarak kullanıldı.",
+        "match_radius_m": 0.5,
+        "minimum_distinct_camera_support": 2,
+        "selected_validation": {
+          "confidence_threshold": 0.45,
+          "fusion_radius_m": 0.3,
+          "TP": 6125,
+          "FP": 2559,
+          "FN": 1785,
+          "Precision_percent": 70.53,
+          "Recall_percent": 77.43,
+          "F1_percent": 73.82,
+          "MODA_percent": 45.08,
+          "mean_localization_error_m": 0.083
+        },
+        "test_baseline": {
+          "confidence_threshold": 0.25,
+          "fusion_radius_m": 0.5,
+          "TP": 1526,
+          "FP": 1282,
+          "FN": 82,
+          "Precision_percent": 54.34,
+          "Recall_percent": 94.9,
+          "F1_percent": 69.11,
+          "MODA_percent": 15.17,
+          "mean_localization_error_m": 0.109
+        },
+        "test_selected": {
+          "confidence_threshold": 0.45,
+          "fusion_radius_m": 0.3,
+          "TP": 1517,
+          "FP": 556,
+          "FN": 91,
+          "Precision_percent": 73.18,
+          "Recall_percent": 94.34,
+          "F1_percent": 82.42,
+          "MODA_percent": 59.76,
+          "mean_localization_error_m": 0.087
+        }
+      }
+    }
+  },
+  "corrected_bev_evaluation": {
+    "status": "completed",
+    "coordinate_unit": "cm",
+    "ground_truth": "WILDTRACK annotations_positions positionID mapped to the official 480x1440 world grid: row=positionID//480; column=positionID%480; x_cm=2.5*column-300; y_cm=2.5*row-900",
+    "positionID_footpoint_sanity_check_cm": {
+      "median": 9.0,
+      "p95": 26.6
+    },
+    "matching_radius_cm": 50.0,
+    "minimum_distinct_camera_support": 2,
+    "split": {
+      "validation_frames": 60,
+      "test_frames": 60,
+      "test_ground_truth_person_frames": 1318
+    },
+    "selection_protocol": "Confidence and fusion radius selected independently per detector on validation frames; test evaluated once using those selected parameters.",
+    "models": {
+      "coco_pretrained": {
+        "selected_validation": {
+          "confidence": 0.35,
+          "fusion_radius_cm": 40.0,
+          "TP": 778,
+          "FP": 176,
+          "FN": 374,
+          "GT": 1152,
+          "Precision_percent": 81.55136268343816,
+          "Recall_percent": 67.53472222222221,
+          "F1_percent": 73.88414055080722,
+          "MODA_percent": 52.25694444444444,
+          "mean_localization_error_cm": 14.426305115766056
+        },
+        "test": {
+          "TP": 976,
+          "FP": 228,
+          "FN": 342,
+          "GT": 1318,
+          "Precision_percent": 81.06312292358804,
+          "Recall_percent": 74.05159332321699,
+          "F1_percent": 77.39888977002377,
+          "MODA_percent": 56.752655538694995,
+          "mean_localization_error_cm": 14.22062640591974
+        }
+      },
+      "wildtrack_finetuned": {
+        "selected_validation": {
+          "confidence": 0.45,
+          "fusion_radius_cm": 40.0,
+          "TP": 920,
+          "FP": 24,
+          "FN": 232,
+          "GT": 1152,
+          "Precision_percent": 97.45762711864407,
+          "Recall_percent": 79.86111111111111,
+          "F1_percent": 87.78625954198473,
+          "MODA_percent": 77.77777777777779,
+          "mean_localization_error_cm": 11.519799753031869
+        },
+        "test": {
+          "TP": 1119,
+          "FP": 28,
+          "FN": 199,
+          "GT": 1318,
+          "Precision_percent": 97.5588491717524,
+          "Recall_percent": 84.90136570561457,
+          "F1_percent": 90.79107505070995,
+          "MODA_percent": 82.77693474962064,
+          "mean_localization_error_cm": 12.143977078778567
+        }
+      }
+    }
+  }
+}

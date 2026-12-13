@@ -1,0 +1,72 @@
+[12:35:32] E0 basit: Statik 0.751 m, PnP 0.004 m, Onerilen 0.005 m | c=0.903, geri donus 0.00%
+[12:35:51] E0 karmasik: Statik 1.087 m, PnP 0.102 m, Onerilen 0.091 m | c=0.868, geri donus 0.00%
+[12:36:10] E0 degistirilmis: Statik 1.038 m, PnP 0.136 m, Onerilen 0.070 m | c=0.934, geri donus 0.00%
+[12:36:53] E0 duyarlilik sigma=0.5px: PnP 0.059 m, Onerilen 0.059 m
+[12:37:29] E0 duyarlilik sigma=1.0px: PnP 0.104 m, Onerilen 0.115 m
+[12:38:04] E0 duyarlilik sigma=2.0px: PnP 0.563 m, Onerilen 0.233 m
+[12:38:40] E0 duyarlilik sigma=4.0px: PnP 1.141 m, Onerilen 0.487 m
+[12:38:40] E0 tamamlandi (3.4 dk)
+[12:48:32] E1 basit / Statik
+[12:52:06]   egitim [basit_Statik] 210s, son kayip 1.9449, esik 0.15
+[12:52:10]   -> MODA 35.3+-0.0, MOTA 27.1+-0.0, IDF1 22.7, MT 0.0
+[12:52:10] E1 basit / PnP
+[13:01:05]   egitim [basit_PnP] 525s, son kayip 0.0244, esik 0.15
+[13:01:11]   -> MODA 98.7+-0.0, MOTA 97.4+-0.0, IDF1 70.5, MT 100.0
+[13:01:11] E1 basit / Onerilen
+[13:07:52]   egitim [basit_Onerilen] 368s, son kayip 0.0283, esik 0.15
+[13:09:21]   -> MODA 99.1+-0.0, MOTA 98.3+-0.1, IDF1 87.1, MT 100.0
+[13:09:21] E1 basit / Oracle
+[13:14:50]   egitim [basit_Oracle] 320s, son kayip 0.0241, esik 0.15
+[13:14:55]   -> MODA 99.0+-0.0, MOTA 98.2+-0.0, IDF1 87.4, MT 100.0
+[13:14:55] E1 karmasik / Statik
+[13:34:49]   egitim [karmasik_Statik] 1138s, son kayip 2.2026, esik 0.15
+[13:35:00]   -> MODA 27.2+-0.0, MOTA 20.5+-0.0, IDF1 20.3, MT 0.0
+[13:35:00] E1 karmasik / PnP
+[13:48:02]   egitim [karmasik_PnP] 727s, son kayip 0.1812, esik 0.20
+[13:48:06]   -> MODA 97.7+-0.0, MOTA 95.0+-0.0, IDF1 76.2, MT 100.0
+[13:48:06] E1 karmasik / Onerilen
+[13:54:46]   egitim [karmasik_Onerilen] 380s, son kayip 0.1751, esik 0.25
+[13:55:49]   -> MODA 97.8+-0.1, MOTA 96.3+-0.2, IDF1 88.4, MT 100.0
+[13:55:49] E1 karmasik / Oracle
+[14:02:40]   egitim [karmasik_Oracle] 394s, son kayip 0.1155, esik 0.20
+[14:02:44]   -> MODA 98.2+-0.0, MOTA 95.5+-0.0, IDF1 83.8, MT 100.0
+[14:02:44] E1 tamamlandi (74.2 dk)
+[14:03:52] E2 dogrudan aktarim: MODA 97.1
+[14:03:52] E2 degistirilmis_sifirdan_10 (36 kare)
+[14:04:34]   egitim [degistirilmis_sifirdan_10] 42s, son kayip 1.0584, esik 0.15
+[14:05:06]   -> MODA 83.3, MODP 71.7, MOTA 75.7, MOTP 71.2
+[14:05:06] E2 degistirilmis_on_egitimli_10 (36 kare)
+[14:05:49]   egitim [degistirilmis_on_egitimli_10] 43s, son kayip 0.1466, esik 0.20
+[14:06:24]   -> MODA 97.4, MODP 84.1, MOTA 93.8, MOTP 84.5
+[14:06:24] E2 degistirilmis_sifirdan_25 (90 kare)
+[14:08:04]   egitim [degistirilmis_sifirdan_25] 100s, son kayip 0.2785, esik 0.15
+[14:08:37]   -> MODA 95.0, MODP 83.0, MOTA 90.7, MOTP 83.4
+[14:08:37] E2 degistirilmis_on_egitimli_25 (90 kare)
+[14:10:23]   egitim [degistirilmis_on_egitimli_25] 106s, son kayip 0.1111, esik 0.20
+[14:10:56]   -> MODA 97.2, MODP 84.1, MOTA 94.2, MOTP 84.6
+[14:10:56] E2 degistirilmis_sifirdan_50 (180 kare)
+[14:14:12]   egitim [degistirilmis_sifirdan_50] 196s, son kayip 0.1576, esik 0.20
+[14:14:44]   -> MODA 96.6, MODP 84.2, MOTA 93.5, MOTP 84.7
+[14:14:44] E2 degistirilmis_on_egitimli_50 (180 kare)
+[14:18:08]   egitim [degistirilmis_on_egitimli_50] 204s, son kayip 0.1096, esik 0.20
+[14:18:41]   -> MODA 97.7, MODP 84.3, MOTA 94.8, MOTP 84.7
+[14:18:41] E2 degistirilmis_sifirdan_100 (360 kare)
+[14:25:25]   egitim [degistirilmis_sifirdan_100] 404s, son kayip 0.1307, esik 0.15
+[14:25:58]   -> MODA 97.2, MODP 84.1, MOTA 93.3, MOTP 84.5
+[14:25:58] E2 degistirilmis_on_egitimli_100 (360 kare)
+[14:32:23]   egitim [degistirilmis_on_egitimli_100] 385s, son kayip 0.1051, esik 0.20
+[14:32:53]   -> MODA 98.4, MODP 84.1, MOTA 95.7, MOTP 84.5
+[14:32:53] E2 tamamlandi (30.2 dk)
+[14:32:53] E3 basit: gorus-dusurme artirmali egitim
+[14:35:14]   egitim [basit_dropout] 130s, son kayip 0.1407, esik 0.15
+[14:35:17]   dusurme 0.00: MODA 99.3+-0.0, MOTA 98.1
+[14:35:33]   dusurme 0.25: MODA 98.2+-0.3, MOTA 96.6
+[14:35:48]   dusurme 0.50: MODA 93.3+-1.8, MOTA 90.9
+[14:36:05]   dusurme 0.75: MODA 66.3+-3.5, MOTA 57.4
+[14:36:05] E3 karmasik: gorus-dusurme artirmali egitim
+[14:42:56]   egitim [karmasik_dropout] 388s, son kayip 0.4755, esik 0.20
+[14:43:03]   dusurme 0.00: MODA 97.9+-0.0, MOTA 95.5
+[14:43:34]   dusurme 0.25: MODA 93.8+-1.1, MOTA 90.5
+[14:44:05]   dusurme 0.50: MODA 83.2+-3.8, MOTA 79.1
+[14:44:34]   dusurme 0.75: MODA 62.0+-8.9, MOTA 55.8
+[14:44:34] E3 tamamlandi (11.7 dk)
