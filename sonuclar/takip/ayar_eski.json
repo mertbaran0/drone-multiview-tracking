@@ -1,0 +1,6 @@
+{
+ "gate": 2.0,
+ "max_age": 8,
+ "min_hits": 2,
+ "q_vel": 0.05
+}

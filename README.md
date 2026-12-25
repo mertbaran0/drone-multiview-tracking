@@ -1,6 +1,6 @@
 # Hareketli Çok-Drone Kameralarıyla Yaya Tespiti ve Takibi
 
-Dakic vd. (2025), *A Multi-Drone Multi-View Dataset and Deep Learning Framework for Pedestrian Detection and Tracking* ([arXiv:2511.08615](https://arxiv.org/abs/2511.08615)) makalesinin Python ile yeniden uygulanması ve makaleye iki özgün iyileştirme.
+Dakic vd. (2025), *A Multi-Drone Multi-View Dataset and Deep Learning Framework for Pedestrian Detection and Tracking* ([arXiv:2511.08615](https://arxiv.org/abs/2511.08615)) makalesinin Python ile yeniden uygulanması ve makaleye iki iyileştirme: 3B gövde hacmi ve iki aşamalı takip.
 
 ![Demo](sonuclar/demo_onizleme.png)
 
@@ -12,14 +12,15 @@ Dakic vd. (2025), *A Multi-Drone Multi-View Dataset and Deep Learning Framework 
 
 1. **Makalenin yeniden uygulaması.** MATRIX'i taklit eden bir drone simülatörü (PID ve hız kontrolü, 8 drone, 3 senaryo). Dinamik PnP kalibrasyonu, gerçek görüntüler üzerinde SIFT + oran testi + tohumlanabilir RANSAC ile görüntü kaydı, BEV füzyon CNN'i, Kalman/Macar takibi ve CLEAR-MOT/IDF1 metrikleri. Makaledeki dört deney grubu da tekrarlandı.
 2. **İyileştirme 1: 3B hacimsel kuş bakışı füzyonu.** Görüntü öznitelikleri yalnızca zemine değil, dört yükseklik düzlemine (0 / 0,6 / 1,2 / 1,7 m) izdüşürülür. Hareketli dronede gereken tam poz, görüntü kaydının verdiği zemin homografisinden geri kazanılır: `A = K⁻¹H = λ[r1 r2 t]`, `p3 = K(a1×a2)/λ`. Makaledeki ayak noktası z = 0'da korunur (hibrit temsil); böylece ayakları kapanmış kişilerin gövdesi ve başı da doğru konumda üst üste biner.
-3. **İyileştirme 2: Hareket telafili zamansal hafıza.** Takipçinin Kalman durumundan her kişinin bir sonraki karedeki konumu öngörülür ve ağa bir önsel kanal olarak verilir. Amaç, kolon arkasında kalan ya da drone kaybı yüzünden görülmeyen kişileri kaybetmemektir (sınırlılıkları için Sonuçlar'a bakın). Eğitimde CenterTrack tarzı gürültülü önsel, testte tamamen çevrimiçi önsel kullanılır.
-4. **Gerçek veri: WILDTRACK.** YOLOv8n (COCO ve ince ayarlı) ile 7 kameralı gerçek veride BEV füzyonu. İyileştirmelerin gerçek görüntülerdeki ablasyonu için bir Colab defteri de var: [`wildtrack_colab.ipynb`](wildtrack_colab.ipynb).
+3. **İyileştirme 2: İki aşamalı takip.** Güçlü tespitler yeni iz başlatabilir. Zayıf tespitler atılmaz, ama yalnızca takibin zaten orada beklediği bir kişiyi sürdürebilir (fikir: ByteTrack). Eşleştirmede düz yürüyüş ve ani dönüş birlikte hesaba katılır (fikir: etkileşimli çoklu model). Takip çevrimiçi çalışır ve görülmeyen kişi için konum uydurmaz.
+4. **Denenen ama önerilmeyen yol: ağa verilen hafıza.** Kalman öngörüsü ağa bir önsel kanal olarak verildi (CenterTrack tarzı). Az drone kaldığında ağ kendi hatasını beslediği için çöktü; İyileştirme 2'de hafızanın ağa değil takibe konmasının nedeni budur. Koddaki açıklamalarda bu yol da "İyileştirme 2" adıyla geçer (`kod/hafiza.py`, F konfigürasyonu).
+5. **Gerçek veri: WILDTRACK.** YOLOv8n (COCO ve ince ayarlı) ile 7 kameralı gerçek veride BEV füzyonu. Gövde hacmini ve ağa verilen hafızayı gerçek görüntülerde denemek için bir Colab defteri de var: [`wildtrack_colab.ipynb`](wildtrack_colab.ipynb). İyileştirmeler henüz WILDTRACK'te ölçülmedi.
 
 ## Hızlı başlangıç
 
 ```bash
 pip install -r requirements.txt
-python kod/demo.py              # önerilen yöntem; canlı pencere açar, videoyu sonuclar/demo_E.mp4 olarak kaydeder
+python kod/demo.py              # ayak + 3B gövde hacmi; canlı pencere açar, videoyu sonuclar/demo_E.mp4 olarak kaydeder
 python kod/demo.py --yontem F   # + hareket telafili hafıza
 python kod/demo.py --yontem A   # makaledeki temsil (ayak noktası, zemin düzlemi)
 python kod/demo.py --sessiz     # pencere açmadan yalnızca videoyu kaydeder
@@ -64,6 +65,9 @@ python kod/deneyler.py                  # E0-E3: makale deneyleri  -> sonuclar/s
 python kod/deney_iyilestirme.py hazirla # kapanma farkındalıklı kutu tespitleri
 python kod/deney_iyilestirme.py calistir
 python kod/deney_iyilestirme.py ozet    # E4-E5: iyileştirme ablasyonu -> sonuclar/iyilestirme.json
+python kod/deney_takip.py isi           # iki aşamalı takip: ısı haritaları (~280 MB, veri/isi/)
+python kod/deney_takip.py ayar          # ayar seçimi, yalnızca doğrulama kareleri
+python kod/deney_takip.py test          # test sonuçları -> sonuclar/takip/
 python kod/grafikler.py && python kod/grafikler_iyilestirme.py
 python kod/zamanlama.py
 ```
@@ -79,18 +83,50 @@ python kod/zamanlama.py
 | PnP + görüntü kaydı (makale) | 97.8 | 96.3 | 88.4 |
 | Gerçek kalibrasyon (üst sınır) | 98.2 | 95.5 | 83.8 |
 
-**İyileştirme ablasyonu (karmaşık sahne, A/E/F 3 tohum ortalaması):**
+**Önerilen sistem (karmaşık sahne, 8 drone, 3 eğitim tohumu ortalaması):**
+
+| Yöntem | MODA | MODP | MOTA | IDF1 | Kimlik değişimi |
+|---|---|---|---|---|---|
+| Makale yöntemi (A) | 95.1 | 78.3 | 92.6 | 76.4 | 91 |
+| Makale + iki aşamalı takip | 95.8 | 78.6 | 94.1 | 82.4 | 65 |
+| Gövde hacmi (E) | 95.3 | 85.7 | 92.8 | 73.8 | 104 |
+| **Gövde hacmi + iki aşamalı takip (önerilen)** | **97.1** | **86.4** | **95.6** | **86.3** | **61** |
+
+"Makale yöntemi" bu depodaki Kalman + Macar sürümüdür; makalenin kendi takip ağıyla karşılaştırma yapılmadı. İki aşamalı takipte tespit ölçütleri takip çıktısından hesaplanır.
+
+**Çalışan drone sayısı azalınca (drone kapatılarak eğitilmiş ağlar, 5 farklı drone seçimi):**
+
+| Çalışan drone | Makale MODA | Önerilen MODA | Makale IDF1 | Önerilen IDF1 |
+|---|---|---|---|---|
+| 8 | 95.3 | **97.6** | 71.4 | **89.0** |
+| 6 | 89.6 | **95.2** | 62.1 | **80.6** |
+| 4 | 76.1 | **85.1** | 50.5 | **66.9** |
+| 2 | 44.0 | **58.4** | 29.6 | **37.6** |
+
+Önerilen takibin eşikleri drone sayısına göre doğrulama karelerinde seçildi. Bu seçim, sabit eşiklerin iki drone'da makale yöntemini kötüleştirdiği görüldükten sonra eklendi. Aynı seçim makale yöntemine de yapılınca iki drone'daki MODA'sı 49.4 oluyor.
+
+**Eğitimde görülmemiş ikinci sahne (50 kişi, yeniden eğitim ve ayar yok, 3 tohum):**
+
+| Yöntem | MODA | MODP | MOTA | IDF1 | Kimlik değişimi |
+|---|---|---|---|---|---|
+| Makale yöntemi | 93.7 | 75.5 | 90.4 | 69.4 | 156 |
+| Makale + iki aşamalı takip | 94.9 | 76.4 | 92.4 | **76.4** | 123 |
+| Gövde hacmi + iki aşamalı takip (önerilen) | **95.9** | **85.9** | **93.5** | 72.1 | **118** |
+
+Zayıf tespitlerin ve dönüş modelinin tek tek etkisi `sonuclar/takip/sekiz_drone.json` dosyasındadır. `e4_karmasik_A_0.pt` modeli bu deney için aynı ayarla yeniden eğitildi.
+
+**Ağ ablasyonu (karmaşık sahne, eski takiple, A/E/F 3 tohum ortalaması):**
 
 Ablasyonda, ayakları kapanan kişiler için kesik kutular üreten daha gerçekçi bir tespit modeli kullanıldığından değerler yukarıdaki tablodan düşüktür.
 
 | Yöntem | MODA | MODP | MOTA | IDF1 | Recall, ayağı ≤1 drone'dan görünen | MODA, 2 kamera kaldığında |
 |---|---|---|---|---|---|---|
 | A: Makale (ayak noktası, zemin) | 95.1 | 78.3 | 92.6 | 76.4 | 22.2 | 45.9 |
-| **E: Ayak + 3B gövde hacmi (önerilen)** | 95.3 | 85.7 | 92.8 | 73.8 | 44.4 | 55.1 |
+| **E: Ayak + 3B gövde hacmi** | 95.3 | 85.7 | 92.8 | 73.8 | 44.4 | 55.1 |
 | F: E + hareket telafili hafıza | 96.2 | 86.2 | 92.5 | 66.7 | 57.1 | 29.9 |
 
 - **3B hacim (E)** tespit doğruluğunu korurken konum hassasiyetini (MODP) ~7 puan artırıyor, kapanmış kişilerde recall'ı iki katına çıkarıyor ve az kamerayla çok daha dayanıklı.
-- **Hafıza (F)** tam kamera kapsamında en yüksek MODA'yı veriyor, ama IDF1'i düşürüyor ve yalnızca 2 kamera kaldığında kendini besleyen yanlış pozitif döngüsüne girip çöküyor. Bu yüzden önerilen ana yöntem E.
+- **Hafıza (F)** tam kamera kapsamında en yüksek MODA'yı veriyor, ama IDF1'i düşürüyor ve yalnızca 2 kamera kaldığında kendini besleyen yanlış pozitif döngüsüne girip çöküyor. Bu yüzden önerilen sistem, E ağının üzerine iki aşamalı takip konarak kuruldu.
 - Ayak noktasını tamamen gövdeyle değiştiren ara tasarımlar (B, C, D) ve değiştirilmiş sahne sonuçları `sonuclar/e4/` klasöründe.
 
 Bu sonuçlar simülasyon verisine dayanır; görüş başına kutu tespitleri istatistiksel olarak üretilmiştir.
@@ -104,10 +140,12 @@ Bu sonuçlar simülasyon verisine dayanır; görüş başına kutu tespitleri is
 | `kod/tespit.py`, `kod/tespit_kutu.py` | Görüş başına tespit modelleri (ayak noktası / görünür-parça farkındalıklı kutu) |
 | `kod/bev.py`, `kod/hacim.py` | Zemin düzlemi BEV izdüşümü / 3B hacimsel izdüşüm ve homografiden poz kazanımı |
 | `kod/model.py` | BEV füzyon CNN'i, odak kaybı, eğitim |
-| `kod/hafiza.py`, `kod/takip.py` | Hareket telafili hafıza, Kalman + Macar takibi |
+| `kod/iki_asamali.py` | İki aşamalı takip (İyileştirme 2) |
+| `kod/hafiza.py`, `kod/takip.py` | Ağa verilen hafıza denemesi, Kalman + Macar takibi |
 | `kod/metrikler.py` | MODA, MODP, MOTA, MOTP, IDF1, MT, IDSW |
 | `kod/deneyler.py`, `kod/deney_iyilestirme.py` | E0–E3 makale deneyleri, E4–E5 iyileştirme deneyleri |
-| `kod/wildtrack_hacim.py` | İyileştirmelerin WILDTRACK sürümü (Colab'da çalışır) |
+| `kod/deney_takip.py` | İki aşamalı takibin ayar seçimi ve test deneyleri |
+| `kod/wildtrack_hacim.py` | Gövde hacmi ve hafızanın WILDTRACK sürümü (Colab'da çalışır) |
 | `kod/demo.py` | Tek komutla çalışan görsel demo |
 | `kod/gercek_video.py`, `kod/uygulama.py` | Gerçek drone videoları için işlem hattı (komut satırı da var) ve Gradio web arayüzü |
 | `kod/colab_paketi.py` | Drive + Colab için hazır klasörü ve defteri üretir |
@@ -116,6 +154,11 @@ Bu sonuçlar simülasyon verisine dayanır; görüş başına kutu tespitleri is
 ## Kaynak
 
 K. Dakic, K. Thilakarathna, R. N. Calheiros, T. J. Lim, "A Multi-Drone Multi-View Dataset and Deep Learning Framework for Pedestrian Detection and Tracking," arXiv:2511.08615, 2025. MATRIX veri seti: https://github.com/KostaDakic/MATRIX
+
+İki aşamalı takibin dayandığı çalışmalar:
+
+- Y. Zhang vd., "ByteTrack: Multi-Object Tracking by Associating Every Detection Box," ECCV 2022.
+- H. A. P. Blom, Y. Bar-Shalom, "The Interacting Multiple Model Algorithm for Systems with Markovian Switching Coefficients," IEEE Transactions on Automatic Control, 33(8), 780–783, 1988.
 
 ## Lisans
 
