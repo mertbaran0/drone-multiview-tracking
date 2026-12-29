@@ -33,6 +33,7 @@ class Takip:
         self.x = np.zeros((0, 2)); self.v = np.zeros((0, 2)); self.P = np.zeros((0, 2, 2))
         self.no = np.zeros(0, int); self.hits = np.zeros(0, int); self.miss = np.zeros(0, int)
         self.sayac = self.kare = 0
+        self.zayif = set()                 # bu karede zayif tespitle surdurulen izler (yalnizca gosterim icin)
 
     def adim(self, tesp):
         p = self.p; t = np.asarray(tesp, float).reshape(-1, 3)
@@ -42,6 +43,7 @@ class Takip:
         eski = self.x.copy()
         self.x = self.x + DT * self.v; self.P = F @ self.P @ F.T + Q
         cikti, alinan, bagli = [], set(), np.zeros(n, bool)
+        self.zayif = set()
         if n and len(z):
             S = self.P[:, 0, 0] + p["r"]
             d2 = ((z[None] - self.x[:, None]) ** 2).sum(2)
@@ -68,6 +70,8 @@ class Takip:
                     self.x[i] = self.x[i] + K[0] * e; self.v[i] = self.v[i] + K[1] * e
                     self.P[i] = self.P[i] - np.outer(K, self.P[i][0])
                 self.hits[i] += 1; self.miss[i] = 0; bagli[i] = True; alinan.add(j)
+                if not guclu[j]:
+                    self.zayif.add(int(self.no[i]))
                 if self.hits[i] >= p["min_hits"] or self.kare < p["min_hits"]:
                     cikti.append((int(self.no[i]), *self.x[i]))
         self.miss[~bagli] += 1

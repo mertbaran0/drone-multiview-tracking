@@ -18,7 +18,7 @@ DOSYALAR = [
     ("kod/gercek_video.py", True), ("kod/uygulama.py", True), ("kod/takip.py", True),
     ("veri/ornek_videolar/kavsak_720p.mp4", False),   # hazir ornek (Pexels, ucretsiz lisans)
     ("veri/modeller/yolov8n.pt", False),              # yoksa Colab'da kendiliginden iner
-    ("sonuclar/demo_E.mp4", False),                   # arayuzdeki simulasyon sekmesi icin
+    ("sonuclar/demo_onerilen.mp4", False),                   # arayuzdeki simulasyon sekmesi icin
 ]
 
 

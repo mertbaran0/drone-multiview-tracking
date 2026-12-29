@@ -3,16 +3,18 @@
 Karmasik sahnenin test bolumunu (kare 400-499) cevrimici isler:
   1. Her drone icin dinamik kalibrasyon (PnP referansi + SIFT/RANSAC goruntu kaydi)
   2. Ayak noktasi (z = 0) + govde seridinin 4 yukseklik duzlemine izdusumu (3B hacim, Iyilestirme 1)
-  3. BEV fuzyon agi + takipciden gelen hareket telafili hafiza (Iyilestirme 2)
-  4. Kalman/Macar takibi
-Cikti: sonuclar/demo.mp4 (sol: iki drone goruntusu ve tespit kutulari, sag: kus bakisi
-isi haritasi, gercek konumlar, izler ve kimlikler). Ayni goruntuler bir pencerede de
-oynatilir; isleme bitince pencere video dongu halinde acik kalir (q / ESC: cikis).
+  3. BEV fuzyon agi
+  4. Iki asamali takip (Iyilestirme 2, kod/iki_asamali.py)
+Cikti: sonuclar/demo_<yontem>.mp4 (sol: iki drone goruntusu ve tespit kutulari, sag: kus bakisi
+isi haritasi, gercek konumlar, izler ve kimlikler; turuncu halka: agin zayif gordugu ama takibin
+surdurdugu kisi). Ayni goruntuler bir pencerede de oynatilir; isleme bitince pencere video dongu
+halinde acik kalir (q / ESC: cikis).
 
 Kullanim:
-  py kod/demo.py                     # onerilen yontem (E: ayak + 3B govde hacmi)
-  py kod/demo.py --yontem F          # E + hareket telafili hafiza
-  py kod/demo.py --yontem A          # makaledeki temsil (ayak noktasi, zemin duzlemi)
+  py kod/demo.py                     # onerilen yontem (ayak + 3B govde hacmi + iki asamali takip)
+  py kod/demo.py --yontem A          # makale yontemi (ayak noktasi, Kalman + Macar takibi)
+  py kod/demo.py --yontem E          # yalnizca Iyilestirme 1 (3B govde hacmi, Kalman + Macar takibi)
+  py kod/demo.py --yontem F          # E + aga verilen hafiza (denendi, onerilmiyor)
   py kod/demo.py --sessiz            # pencere acmadan yalnizca videoyu kaydet
 """
 from __future__ import annotations
@@ -34,6 +36,7 @@ from deneyler import TRK, load, registration_H  # noqa: E402
 from deney_iyilestirme import CONFIGS, CONFIG_NAMES, OUT, TEST, VERI  # noqa: E402
 from hacim import assemble_volume, build_volume  # noqa: E402
 from hafiza import tracker_prior  # noqa: E402
+from iki_asamali import Takip  # noqa: E402
 from metrikler import _assign  # noqa: E402
 from model import BEVFusionNet, decode, predict  # noqa: E402
 from render import SCALE, make_texture, render_view  # noqa: E402
@@ -41,7 +44,10 @@ from takip import BEVTracker  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BEV_PX = 720
+VIDEO_BOYUT = (1156, 612)                                  # GitHub 10 MB'tan buyuk videoyu sayfada oynatmiyor
 SHOW_DRONES = (0, 3)
+ONERILEN = "onerilen"                                     # E agi + iki asamali takip
+TURUNCU = (0, 140, 255)
 ID_COLORS = [(224, 125, 37), (48, 114, 244), (148, 184, 0), (0, 166, 242), (172, 127, 238), (23, 138, 0),
              (226, 76, 106), (71, 70, 236)]
 
@@ -55,7 +61,7 @@ def find_model(cname):
     raise FileNotFoundError(f"{cname} icin egitilmis model bulunamadi. Once: py kod/deney_iyilestirme.py calistir")
 
 
-def bev_panel(heat, gt, tracks, trails, size):
+def bev_panel(heat, gt, tracks, trails, size, zayif=()):
     s = BEV_PX / size
     img = cv2.applyColorMap((np.clip(heat, 0, 1) * 255).astype(np.uint8), cv2.COLORMAP_MAGMA)
     img = cv2.resize(img, (BEV_PX, BEV_PX), interpolation=cv2.INTER_NEAREST)
@@ -78,6 +84,8 @@ def bev_panel(heat, gt, tracks, trails, size):
         for a, b in zip(tr[:-1], tr[1:]):
             cv2.line(img, px(*a), px(*b), c, 2, cv2.LINE_AA)
         cv2.circle(img, px(x, y), 5, c, -1, cv2.LINE_AA)
+        if tid in zayif:
+            cv2.circle(img, px(x, y), 14, TURUNCU, 2, cv2.LINE_AA)
         cv2.putText(img, str(tid), (px(x, y)[0] + 6, px(x, y)[1] - 6), cv2.FONT_HERSHEY_SIMPLEX, 0.42, c, 1,
                     cv2.LINE_AA)
     return img
@@ -106,15 +114,19 @@ def pencere_acik(key):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--yontem", default="E", choices=list(CONFIGS), help="A-F (varsayilan E: onerilen yontem)")
+    ap.add_argument("--yontem", default=ONERILEN, choices=[ONERILEN, *CONFIGS],
+                    help="onerilen: govde hacmi + iki asamali takip; A-F: ag deneyleri, eski takiple")
     ap.add_argument("--kare", type=int, default=100, help="islenecek test karesi sayisi (en fazla 100)")
     ap.add_argument("--sessiz", action="store_true", help="pencere acma, yalnizca videoyu kaydet")
     ap.add_argument("--goster", action="store_true", help=argparse.SUPPRESS)  # eski surumle uyum
     args = ap.parse_args()
     torch.set_num_threads(4)
-    cc = CONFIGS[args.yontem]
+    iki = args.yontem == ONERILEN
+    ag = "E" if iki else args.yontem
+    baslik = "Onerilen: 3B govde + iki asamali takip" if iki else CONFIG_NAMES[ag]
+    cc = CONFIGS[ag]
     name = "karmasik"
-    print(f"Yontem {args.yontem}: {CONFIG_NAMES[args.yontem]}")
+    print(f"Yontem {args.yontem}: {baslik}")
     cfg, sim, on, matches = load(name)
     with open(os.path.join(VERI, f"{name}_kutu.pkl"), "rb") as fh:
         kutu = pickle.load(fh)
@@ -125,16 +137,22 @@ def main():
     views, covs = build_volume(kutu["dets"], H, cfg.size, fr, cc["feature"], cc["heights"])
     X = assemble_volume(views, covs, fr)[1:]
     print(f"Kalibrasyon + oznitelik hacmi: {time.time() - t0:.1f} s ({len(frames)} kare)")
-    wpath, thr = find_model(args.yontem)
+    wpath, thr = find_model(ag)
     model = BEVFusionNet(X.shape[1] + int(cc["prior"]))
     model.load_state_dict(torch.load(wpath, map_location="cpu"))
     tex = make_texture(cfg)
     rng = np.random.default_rng(0)
-    trk = BEVTracker(**TRK[name])
+    if iki:
+        with open(os.path.join(ROOT, "sonuclar", "takip", "ayar.json"), encoding="utf-8") as fh:
+            trk = Takip(**json.load(fh))
+        thr = 0.05                                             # zayif tespitleri eleme isi takibe birakilir
+    else:
+        trk = BEVTracker(**TRK[name])
     out_path = os.path.join(ROOT, "sonuclar", f"demo_{args.yontem}.mp4")
     writer = None
     trails, tp, fp, fn = {}, 0, 0, 0
     show, kareler = not args.sessiz, []
+    zayif_n, onizleme = 0, False
     if show:
         print("Pencere aciliyor. Cikmak icin pencere seciliyken q veya ESC tusuna basin.")
     for k, f in enumerate(frames):
@@ -143,7 +161,11 @@ def main():
             x = np.concatenate([x, tracker_prior(trk, cfg.size)[None]], 0)
         heat = predict(model, x[None])[0]
         dets = decode(heat, thr)
-        tracks = trk.step(dets[:, :2])
+        if iki:                                                # son karari takip verir: olcum takip ciktisindan
+            tracks = trk.adim(dets)
+            dets = np.array([[x, y] for _, x, y in tracks]).reshape(-1, 2)
+        else:
+            tracks = trk.step(dets[:, :2])
         for tid, tx, ty in tracks:
             trails.setdefault(tid, []).append((tx, ty))
             trails[tid] = trails[tid][-12:]
@@ -151,19 +173,24 @@ def main():
         m, _ = _assign(gt, dets[:, :2])
         tp, fp, fn = tp + len(m), fp + len(dets) - len(m), fn + len(gt) - len(m)
         left = np.vstack([drone_panel(tex, cfg, sim, f, s, kutu["dets"][f][s], rng) for s in SHOW_DRONES])
-        right = bev_panel(heat, gt, tracks, trails, cfg.size)
+        zayif = trk.zayif if iki else ()
+        right = bev_panel(heat, gt, tracks, trails, cfg.size, zayif)
         canvas = np.hstack([cv2.resize(left, (640, BEV_PX)), right])
         moda = 100 * (1 - (fp + fn) / max(1, tp + fn))
-        txt = (f"{CONFIG_NAMES[args.yontem]} | kare {f} | tespit {len(dets)} / gercek {len(gt)} | "
+        txt = (f"{baslik} | kare {f} | tespit {len(dets)} / gercek {len(gt)} | "
                f"birikimli MODA %{moda:.1f}")
+        if iki:
+            txt += " | turuncu halka: zayif tespitten surdurulen kisi"
         cv2.rectangle(canvas, (0, BEV_PX - 30), (canvas.shape[1], BEV_PX), (0, 0, 0), -1)
         cv2.putText(canvas, txt, (10, BEV_PX - 9), cv2.FONT_HERSHEY_SIMPLEX, 0.55, (255, 255, 255), 1, cv2.LINE_AA)
         if writer is None:
             from gercek_video import VideoYazici
             writer = VideoYazici(os.path.dirname(out_path), os.path.splitext(os.path.basename(out_path))[0],
-                                 4, (canvas.shape[1], canvas.shape[0]))
-        writer.write(canvas)
-        if k == min(50, len(frames) - 1):
+                                 4, VIDEO_BOYUT)
+        writer.write(cv2.resize(canvas, VIDEO_BOYUT, interpolation=cv2.INTER_AREA))
+        zayif_n += len(zayif)
+        if iki and not onizleme and (k == len(frames) - 1 or (k >= 40 and zayif)):   # README'deki resim
+            onizleme = True
             cv2.imencode(".png", canvas)[1].tofile(os.path.join(ROOT, "sonuclar", "demo_onizleme.png"))  # Turkce yol icin
         if show:
             kareler.append(cv2.imencode(".jpg", canvas)[1])
@@ -177,6 +204,8 @@ def main():
                 show = False
     writer.release()
     print(f"Test MODA: %{100 * (1 - (fp + fn) / max(1, tp + fn)):.1f} (TP {tp}, FP {fp}, FN {fn})")
+    if iki:
+        print(f"Zayif tespitle surdurulen kisi-kare sayisi: {zayif_n}")
     print("Video kaydedildi:", writer.yol)
     if show:
         print("Isleme bitti; pencere video dongu halinde oynuyor (q / ESC: cikis).")

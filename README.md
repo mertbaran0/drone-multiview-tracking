@@ -2,7 +2,9 @@
 
 Dakic vd. (2025), *A Multi-Drone Multi-View Dataset and Deep Learning Framework for Pedestrian Detection and Tracking* ([arXiv:2511.08615](https://arxiv.org/abs/2511.08615)) makalesinin Python ile yeniden uygulanması ve makaleye iki iyileştirme: 3B gövde hacmi ve iki aşamalı takip.
 
-![Demo](sonuclar/demo_onizleme.png)
+[![Demo](sonuclar/demo_onizleme.png)](sonuclar/demo_onerilen.mp4)
+
+Önerilen sistemin simülasyondaki çıktısı ([videoyu izle](sonuclar/demo_onerilen.mp4)). Solda iki drone'un görüntüsü, sağda kişilerin haritadaki yerleri ve yolları. Yeşil halka kişinin gerçek yeri, turuncu halka ağın zayıf gördüğü ama iki aşamalı takibin kaybetmediği kişidir.
 
 ## Problem
 
@@ -20,9 +22,10 @@ Dakic vd. (2025), *A Multi-Drone Multi-View Dataset and Deep Learning Framework 
 
 ```bash
 pip install -r requirements.txt
-python kod/demo.py              # ayak + 3B gövde hacmi; canlı pencere açar, videoyu sonuclar/demo_E.mp4 olarak kaydeder
-python kod/demo.py --yontem F   # + hareket telafili hafıza
-python kod/demo.py --yontem A   # makaledeki temsil (ayak noktası, zemin düzlemi)
+python kod/demo.py              # önerilen sistem (gövde hacmi + iki aşamalı takip); canlı pencere açar, videoyu kaydeder
+python kod/demo.py --yontem A   # makale yöntemi (ayak noktası, Kalman + Macar takibi)
+python kod/demo.py --yontem E   # yalnızca gövde hacmi, Kalman + Macar takibi
+python kod/demo.py --yontem F   # E + ağa verilen hafıza (denendi, önerilmiyor)
 python kod/demo.py --sessiz     # pencere açmadan yalnızca videoyu kaydeder
 ```
 
@@ -40,7 +43,7 @@ Denemek için hazır bir video istersen **Örnek videoyla dene** düğmesi var (
 2. Her videonun ilk karesinde zemindeki bir dikdörtgenin 4 köşesini A → B → C → D sırasıyla tıkla (yaya geçidi, saha ya da otopark çizgileri gibi).
 3. Dikdörtgenin kenar uzunluklarını metre olarak yaz ve **Çalıştır**'a bas.
 
-Sonuç: solda kutularla işaretlenmiş video, sağda kişilerin kuş bakışı haritası ve izleri. Kişi konumları `izler.csv` olarak da indirilebilir. Kişiler YOLOv8n ile bulunur (ilk çalıştırmada model kendiliğinden iner). Drone kıpırdarsa SIFT tabanlı görüntü kaydı zemini sabit tutar. Birden çok video varsa aynı kişinin farklı videolardaki konumları zeminde birleştirilir. Her şey yerel bilgisayarda çalışır. Simülasyon için eğitilen CNN gerçek videolarda kullanılmaz; orada geometrik birleştirme kullanılır.
+Sonuç: solda kutularla işaretlenmiş video, sağda kişilerin kuş bakışı haritası ve izleri. Kişi konumları `izler.csv` olarak da indirilebilir. Kişiler YOLOv8n ile bulunur (ilk çalıştırmada model kendiliğinden iner). Drone kıpırdarsa SIFT tabanlı görüntü kaydı zemini sabit tutar. Birden çok video varsa aynı kişinin farklı videolardaki konumları zeminde birleştirilir. Her şey yerel bilgisayarda çalışır. Simülasyon için eğitilen CNN ve iki aşamalı takip gerçek videolarda kullanılmaz; orada geometrik birleştirme ve Kalman + Macar takibi çalışır. Önerilen sistemin çıktısı arayüzdeki **Simülasyon demosu** sekmesindedir.
 
 ### Google Colab'da (GPU ile)
 

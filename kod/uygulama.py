@@ -20,7 +20,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from gercek_video import ROOT, VideoGirdi, font, isle  # noqa: E402
 
 CIKTI = os.path.join(ROOT, "sonuclar", "uygulama")
-DEMO_VIDEO = os.path.join(ROOT, "sonuclar", "demo_E.mp4")
+DEMO_VIDEO = os.path.join(ROOT, "sonuclar", "demo_onerilen.mp4")
 ORNEK_KLASOR = os.path.join(ROOT, "veri", "ornek_videolar")
 # Hazir ornek: Pexels'ten ucretsiz kavsak videosu; koseler yaya gecidinin beyaz cizgileri (yaklasik 10 x 5 m)
 ORNEK = {"yol": os.path.join(ORNEK_KLASOR, "kavsak_720p.mp4"),
@@ -332,9 +332,11 @@ def arayuz():
               <div class='kutu'><b>Solda</b><span>İki drone'un görüntüsü ve tespit kutuları.</span></div>
               <div class='kutu'><b>Sağda</b><span>Kuş bakışı harita. Yeşil halka kişinin gerçek yeri, renkli nokta
                 sistemin bulduğu yer, numara takip kimliği, çizgi son birkaç saniyelik yolu.</span></div>
+              <div class='kutu'><b>Turuncu halka</b><span>Ağın zayıf gördüğü, ama takip orada beklediği için
+                kaybedilmeyen kişi (iki aşamalı takip).</span></div>
             </div>""")
             if os.path.exists(DEMO_VIDEO):
-                gr.Video(DEMO_VIDEO, label="Simülasyon demosu (önerilen yöntem E)", autoplay=False, loop=True,
+                gr.Video(DEMO_VIDEO, label="Simülasyon demosu (önerilen yöntem: gövde bilgisi + iki aşamalı takip)", autoplay=False, loop=True,
                          height=560)
             else:
                 gr.Markdown("Demo videosu bulunamadı. Üretmek için: `py kod/demo.py --sessiz`")
@@ -356,8 +358,8 @@ def arayuz():
                 kutular ve noktalar arada kaydırılır. Video bu sayede saniyede 15 kare oynar.</span></div>
             </div>
             <p style='margin-top:14px;color:var(--body-text-color-subdued);font-size:13.5px'>Not: Simülasyon
-            demosundaki birleştirme ağı simüle edilmiş 8 drone için eğitildi. Gerçek videolarda geometrik
-            birleştirme kullanılır.</p>""")
+            demosundaki birleştirme ağı ve iki aşamalı takibin ayarları simüle edilmiş 8 drone için hazırlandı.
+            Gerçek videolarda geometrik birleştirme ve tek aşamalı Kalman + Macar takibi kullanılır.</p>""")
     return app
 
 
