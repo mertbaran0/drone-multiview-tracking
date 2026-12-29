@@ -44,7 +44,7 @@ from takip import BEVTracker  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BEV_PX = 720
-VIDEO_BOYUT = (1156, 612)                                  # GitHub 10 MB'tan buyuk videoyu sayfada oynatmiyor
+VIDEO_BOYUT = (1156, 612)                                  # dosya kucuk kalsin (~9 MB)
 SHOW_DRONES = (0, 3)
 ONERILEN = "onerilen"                                     # E agi + iki asamali takip
 TURUNCU = (0, 140, 255)
@@ -189,7 +189,7 @@ def main():
                                  4, VIDEO_BOYUT)
         writer.write(cv2.resize(canvas, VIDEO_BOYUT, interpolation=cv2.INTER_AREA))
         zayif_n += len(zayif)
-        if iki and not onizleme and (k == len(frames) - 1 or (k >= 40 and zayif)):   # README'deki resim
+        if iki and not onizleme and (k == len(frames) - 1 or (k >= 40 and zayif)):   # ornek ekran goruntusu
             onizleme = True
             cv2.imencode(".png", canvas)[1].tofile(os.path.join(ROOT, "sonuclar", "demo_onizleme.png"))  # Turkce yol icin
         if show:

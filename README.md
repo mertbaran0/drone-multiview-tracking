@@ -2,9 +2,9 @@
 
 Dakic vd. (2025), *A Multi-Drone Multi-View Dataset and Deep Learning Framework for Pedestrian Detection and Tracking* ([arXiv:2511.08615](https://arxiv.org/abs/2511.08615)) makalesinin Python ile yeniden uygulanması ve makaleye iki iyileştirme: 3B gövde hacmi ve iki aşamalı takip.
 
-[![Demo](sonuclar/demo_onizleme.png)](sonuclar/demo_onerilen.mp4)
+![Demo](sonuclar/demo_onizleme.gif)
 
-Önerilen sistemin simülasyondaki çıktısı ([videoyu izle](sonuclar/demo_onerilen.mp4)). Solda iki drone'un görüntüsü, sağda kişilerin haritadaki yerleri ve yolları. Yeşil halka kişinin gerçek yeri, turuncu halka ağın zayıf gördüğü ama iki aşamalı takibin kaybetmediği kişidir.
+Önerilen sistemin simülasyondaki çıktısından 10 saniye (tamamı: [demo_onerilen.mp4](https://github.com/mertbaran0/drone-multiview-tracking/raw/main/sonuclar/demo_onerilen.mp4), indirip izlenebilir). Solda iki drone'un görüntüsü, sağda kişilerin haritadaki yerleri ve yolları. Yeşil halka kişinin gerçek yeri, turuncu halka ağın zayıf gördüğü ama iki aşamalı takibin kaybetmediği kişidir.
 
 ## Problem
 
